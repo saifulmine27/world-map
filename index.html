@@ -68,13 +68,14 @@ h1{font-size:clamp(30px,4vw,48px);line-height:1.04;margin:10px 0;letter-spacing:
 </section>
 <section class="panel explore"><div class="explore-head"><span>🏝️ Destinations</span><span id="total" style="color:var(--muted);font-size:10px">12 islands</span></div><div class="chips" id="chips"></div><input id="search" class="search" placeholder="Search island or country…"><div class="list" id="list"></div></section>
 <section class="panel settings"><b>🔑 Google Maps API Key</b><p>Required to load Google's real Photorealistic 3D Tiles. Your key is stored only in this browser on this device.</p><div class="keyrow"><input id="apiKey" type="password" placeholder="Paste your API key"><button class="primary" id="saveKey">Load 3D</button></div><p class="hint"><button class="secondary" id="clearKey" style="padding:6px 10px;margin-bottom:8px">Remove saved key</button><br>Shortcuts: ←/→ browse · Space auto · O orbit · R reset · F favorite · P random 360°. Enable Map Tiles API and billing in Google Cloud. Restrict the key to your website before publishing.</p></section>
+<section class="panel settings"><b>🧭 Mapillary token (free, no card)</b><p>Used for the Random 360° View. Create a free account at mapillary.com, open Developers, register an application and paste its Client Token (starts with MLY|). Stored only in this browser.</p><div class="keyrow"><input id="mlyKey" type="password" placeholder="MLY|…"><button class="primary" id="saveMly">Save</button></div></section>
 </aside>
 </div>
 <p style="font-size:11px;color:var(--muted);line-height:1.6;margin-top:18px">Coverage note: Google Photorealistic 3D Tiles are available in supported areas, not every island or remote beach. If a location has no photorealistic mesh coverage, the globe may show its available base imagery/terrain instead.</p>
 </main>
 <div class="modal" id="panoModal" role="dialog" aria-label="360 degree street view"><div class="mbox">
  <div class="mbar"><b id="ptitle"></b><div class="grp"><button class="chip on" data-t="all">All</button><button class="chip" data-t="nature">🌿 Nature</button><button class="chip" data-t="street">🏙️ Streets</button><button class="primary" id="pnext" style="padding:8px 12px">🎲 Another place</button><a class="secondary" id="pmaps" target="_blank" rel="noopener" style="padding:8px 12px;border-radius:11px;font-size:12px;font-weight:850;color:var(--text)">Open in Google Maps</a><button class="secondary" id="pclose" style="padding:8px 12px">✕ Close</button></div></div>
- <iframe id="pframe" title="360 degree street view" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe><div class="mnote" id="pnote"></div></div></div>
+ <div id="pview" style="flex:1;position:relative;display:none;min-height:0"></div><iframe id="pframe" title="360 degree street view" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe><div class="mnote" id="pnote"></div></div></div>
 <div id="toast"></div>
 <script>
 const islands=[
@@ -102,7 +103,8 @@ function show(i){current=(i+islands.length)%islands.length;const p=islands[curre
 function unlock(){if(orbitFn){viewer.clock.onTick.removeEventListener(orbitFn);orbitFn=null;$("orbit").classList.remove("on");viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY)}}
 function fly(p){if(!viewer)return;unlock();viewer.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(p.lng,p.lat,p.height),orientation:{heading:0,pitch:Cesium.Math.toRadians(-48),roll:0},duration:3.2})}
 function flySpot(s){if(!viewer)return toast("Start the viewer first.");unlock();viewer.camera.flyToBoundingSphere(new Cesium.BoundingSphere(Cesium.Cartesian3.fromDegrees(s[2],s[1],0),600),{offset:new Cesium.HeadingPitchRange(Cesium.Math.toRadians(25),Cesium.Math.toRadians(-30),2200),duration:3})}
-function toggleOrbit(){if(!viewer)return toast("Start the viewer first.");if(orbitFn)return unlock();const p=islands[current],c=Cesium.Cartesian3.fromDegrees(p.lng,p.lat,0);let h=viewer.camera.heading;const range=p.height*1.1;viewer.camera.lookAt(c,new Cesium.HeadingPitchRange(h,Cesium.Math.toRadians(-35),range));orbitFn=()=>{h+=0.004;viewer.camera.lookAt(c,new Cesium.HeadingPitchRange(h,Cesium.Math.toRadians(-35),range))};viewer.clock.onTick.addEventListener(orbitFn);$("orbit").classList.add("on")}
+function viewCenter(){const cv=viewer.scene.canvas,c=new Cesium.Cartesian2(cv.clientWidth/2,cv.clientHeight/2);let t;try{if(viewer.scene.pickPositionSupported)t=viewer.scene.pickPosition(c)}catch(e){}if(!t)t=viewer.camera.pickEllipsoid(c,viewer.scene.globe.ellipsoid);return t}
+function toggleOrbit(){if(!viewer)return toast("Start the viewer first.");if(orbitFn)return unlock();const t=viewCenter();if(!t)return toast("Aim the camera at the ground first, then press Orbit.");const cam=viewer.camera,range=Cesium.Cartesian3.distance(cam.position,t),pitch=Cesium.Math.clamp(cam.pitch,Cesium.Math.toRadians(-85),Cesium.Math.toRadians(-10));let h=cam.heading;cam.lookAt(t,new Cesium.HeadingPitchRange(h,pitch,range));orbitFn=()=>{h+=0.004;cam.lookAt(t,new Cesium.HeadingPitchRange(h,pitch,range))};viewer.clock.onTick.addEventListener(orbitFn);$("orbit").classList.add("on")}
 function toggleTour(){if(tourTimer){clearInterval(tourTimer);tourTimer=null;$("tour").classList.remove("on");$("tour").textContent="▶ Tour";return}if(!viewer)return toast("Start the viewer first.");let k=0;const step=()=>{const p=islands[current];flySpot(p.spots[k%p.spots.length]);k++;if(k%p.spots.length===0)setTimeout(()=>{show(current+1)},6000)};step();tourTimer=setInterval(step,7000);$("tour").classList.add("on");$("tour").textContent="■ Stop tour"}
 const CESIUM_SRC=["https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/","https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/"];
 function loadScript(u){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)})}
@@ -156,15 +158,33 @@ const spots360=[
 ["Stradun, Dubrovnik","Croatia",42.6410,18.1100,"street"],["Nyhavn, Copenhagen","Denmark",55.6798,12.5910,"street"],["Gion, Kyoto","Japan",35.0036,135.7752,"street"],
 ["Shibuya, Tokyo","Japan",35.6595,139.7005,"street"],["Istiklal Avenue, Istanbul","Türkiye",41.0335,28.9770,"street"],["Göreme, Cappadocia","Türkiye",38.6431,34.8289,"street"],
 ["Old Havana","Cuba",23.1389,-82.3590,"street"],["Waikiki Beach","USA",21.2760,-157.8270,"street"]];
-let bag=[],panoType="all";
-function nextPano(){const pool=spots360.filter(p=>panoType==="all"||p[4]===panoType);bag=bag.filter(p=>pool.includes(p));if(!bag.length)bag=pool.slice().sort(()=>Math.random()-.5);openPano(bag.pop())}
-function openPano(p){const key=($("apiKey").value||LS("islandExplorerGoogleKey")||"").trim(),h=Math.floor(Math.random()*360);
- $("pframe").src=key?`https://www.google.com/maps/embed/v1/streetview?key=${encodeURIComponent(key)}&location=${p[2]},${p[3]}&heading=${h}&pitch=0&fov=90&radius=1000&source=outdoor`:`https://maps.google.com/maps?layer=c&cbll=${p[2]},${p[3]}&cbp=12,${h},0,0,0&source=embed&output=svembed`;
- $("ptitle").textContent=(p[4]==="nature"?"🌿 ":"🏙️ ")+p[0]+" · "+p[1];
- $("pnote").textContent=key?"Drag to look around. Click the arrows on the ground to move. If you see an error, enable Maps Embed API for your key.":"No API key: using the basic viewer, which may be unreliable. Add your Google key (with Maps Embed API enabled) for steady results.";
- $("pmaps").href=`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${p[2]},${p[3]}`;$("panoModal").classList.add("on")}
-function closePano(){$("panoModal").classList.remove("on");$("pframe").src="about:blank"}
-$("panoBtn").onclick=nextPano;$("pnext").onclick=nextPano;$("pclose").onclick=closePano;
+let bag=[],panoType="all",mlyViewer=null,ptries=0;
+async function ensureMly(){if(window.mapillary)return;const l=document.createElement("link");l.rel="stylesheet";l.href="https://cdn.jsdelivr.net/npm/mapillary-js@4.1.2/dist/mapillary.css";document.head.appendChild(l);await loadScript("https://cdn.jsdelivr.net/npm/mapillary-js@4.1.2/dist/mapillary.js")}
+async function findImage(tok,lat,lng){for(const [d,pano] of [[0.01,true],[0.03,true],[0.03,false]]){const r=await fetch(`https://graph.mapillary.com/images?access_token=${encodeURIComponent(tok)}&fields=id&limit=40${pano?"&is_pano=true":""}&bbox=${lng-d},${lat-d},${lng+d},${lat+d}`);if(r.status===400||r.status===401||r.status===403)throw new Error("token");const j=await r.json();if(j.data&&j.data.length)return j.data[Math.floor(Math.random()*j.data.length)].id}return null}
+function nextPano(retry){if(!retry)ptries=0;const pool=spots360.filter(p=>panoType==="all"||p[4]===panoType);bag=bag.filter(p=>pool.includes(p));if(!bag.length)bag=pool.slice().sort(()=>Math.random()-.5);openPano(bag.pop())}
+async function openPano(p){
+ const mk=($("mlyKey").value||LS("islandExplorerMlyToken")||"").trim(),gk=($("apiKey").value||LS("islandExplorerGoogleKey")||"").trim();
+ if(!mk&&!gk){toast("Add a free Mapillary token first (see the Mapillary box on the right).");$("mlyKey").scrollIntoView({behavior:"smooth",block:"center"});$("mlyKey").focus();return}
+ $("ptitle").textContent=(p[4]==="nature"?"🌿 ":"🏙️ ")+p[0]+" · "+p[1];$("panoModal").classList.add("on");
+ if(mk){
+  $("pframe").style.display="none";$("pview").style.display="block";$("pframe").src="about:blank";$("pnote").textContent="Finding a 360° view…";
+  try{
+   await ensureMly();const id=await findImage(mk,p[2],p[3]);
+   if(!id){if(ptries++<6)return nextPano(true);$("pnote").textContent="No Mapillary imagery found nearby. Try again.";return}
+   if(mlyViewer)await mlyViewer.moveTo(id);else mlyViewer=new mapillary.Viewer({accessToken:mk,container:"pview",imageId:id});
+   $("pmaps").href="https://www.mapillary.com/app/?pKey="+id;$("pmaps").textContent="Open in Mapillary";
+   $("pnote").textContent="Drag to look around, click arrows to move. Imagery © Mapillary contributors, CC BY-SA.";
+  }catch(e){console.error(e);$("pnote").textContent=e.message==="token"?"Mapillary rejected the token. Paste the Client Token (starts with MLY|) and save again.":"Could not load Mapillary. Check your internet and try again."}
+ }else{
+  const h=Math.floor(Math.random()*360);$("pview").style.display="none";$("pframe").style.display="block";
+  $("pframe").src=`https://www.google.com/maps/embed/v1/streetview?key=${encodeURIComponent(gk)}&location=${p[2]},${p[3]}&heading=${h}&pitch=0&fov=90&radius=1000&source=outdoor`;
+  $("pmaps").href=`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${p[2]},${p[3]}`;$("pmaps").textContent="Open in Google Maps";
+  $("pnote").textContent="Google Street View. If you see an error, enable Maps Embed API for your key.";
+ }}
+function closePano(){$("panoModal").classList.remove("on");$("pframe").src="about:blank";if(mlyViewer){try{mlyViewer.remove()}catch(e){}mlyViewer=null}}
+$("saveMly").onclick=()=>{const v=$("mlyKey").value.trim();if(!v)return toast("Paste your Mapillary token first.");LS("islandExplorerMlyToken",v);toast("Mapillary token saved. Press Random 360° View.")};
+$("mlyKey").value=LS("islandExplorerMlyToken")||"";
+$("panoBtn").onclick=()=>nextPano();$("pnext").onclick=()=>nextPano();$("pclose").onclick=closePano;
 document.querySelectorAll("#panoModal [data-t]").forEach(b=>b.onclick=()=>{panoType=b.dataset.t;document.querySelectorAll("#panoModal [data-t]").forEach(x=>x.classList.toggle("on",x===b));nextPano()});
 $("panoModal").addEventListener("click",e=>{if(e.target.id==="panoModal")closePano()});
 chips();show(0);
