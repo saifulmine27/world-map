@@ -22,6 +22,10 @@ h1{font-size:clamp(30px,4vw,48px);line-height:1.04;margin:10px 0;letter-spacing:
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}button{border:0;border-radius:11px;padding:12px 10px;font-size:12px;font-weight:850;cursor:pointer;transition:.18s}button:hover{transform:translateY(-2px);filter:brightness(1.1)}.primary{background:linear-gradient(120deg,#5be4d0,#27aeb1);color:#062026}.secondary{background:#12303a0d;border:1px solid #12303a2a;color:var(--text)}.wide{grid-column:1/-1}
 .explore{padding:16px}.explore-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:13px;font-weight:800}.search{width:100%;background:#fff;border:1px solid #12303a2a;border-radius:10px;padding:11px;color:var(--text);outline:none;margin-bottom:10px}.list{display:flex;flex-direction:column;gap:5px;max-height:230px;overflow:auto}.place{display:flex;align-items:center;gap:10px;text-align:left;background:transparent;color:var(--text);border:1px solid transparent;padding:8px;border-radius:10px;width:100%}.place:hover,.place.active{background:#0b7f860f;border-color:#0b7f8640;transform:none}.thumb{width:35px;height:35px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,#c4ebe8,#a3d8d9);font-size:18px}.place span:nth-child(2){flex:1}.place b{display:block;font-size:12px}.place small{font-size:10px;color:var(--muted)}
 .settings{padding:16px}.settings b{font-size:13px}.settings p{font-size:11px;color:var(--muted);line-height:1.55}.keyrow{display:flex;gap:7px}.keyrow input{min-width:0;flex:1;background:#fff;color:var(--text);border:1px solid #12303a2a;border-radius:9px;padding:10px}.keyrow button{padding:10px 12px}.hint{font-size:10px!important}
+.modal{position:fixed;inset:0;z-index:20;background:#0a1a20d9;display:none;place-items:center;padding:2.5vw}.modal.on{display:grid}
+.mbox{width:min(1250px,100%);height:min(88vh,820px);background:#fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px #0008}
+.mbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid #12303a1a}.mbar b{font-size:14px}.mbar .grp{display:flex;gap:6px;flex-wrap:wrap}.mbar a{text-decoration:none;display:inline-block}
+#pframe{flex:1;border:0;width:100%;background:#dcecee}.mnote{padding:8px 14px;font-size:11px;color:var(--muted)}
 .stage{position:relative}.stage:fullscreen,.stage:-webkit-full-screen{width:100vw;height:100vh;background:#000}.stage:fullscreen #cesiumContainer,.stage:-webkit-full-screen #cesiumContainer{height:100%!important;width:100%}.layout{align-items:start}.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.chip{padding:6px 10px;font-size:11px;background:#12303a0a;border:1px solid #12303a22;color:var(--text);border-radius:99px}.chip.on{background:var(--aqua);color:#fff;border-color:var(--aqua)}
 .spots{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.spots .chip{background:#0b7f8614;border-color:#0b7f8655}.best{margin-top:12px;font-size:12px;color:var(--muted)}
 .hud{max-width:calc(100% - 24px);line-height:1.4;position:absolute;left:12px;bottom:12px;z-index:3;display:flex;gap:8px;align-items:center;background:#ffffffe6;border:1px solid #12303a22;border-radius:12px;padding:8px 12px;font-size:11px;color:#12303a;backdrop-filter:blur(6px);pointer-events:none}
@@ -59,14 +63,18 @@ h1{font-size:clamp(30px,4vw,48px);line-height:1.04;margin:10px 0;letter-spacing:
   <button class="primary" id="random">🎲 Random Island</button><button class="secondary" id="next">Next →</button>
   <button class="secondary" id="prev">← Previous</button><button class="secondary" id="auto">⟳ Auto Explore: Off</button>
   <button class="secondary wide" id="reset">◎ Reset 3D View</button>
+  <button class="primary wide" id="panoBtn">🧭 Random 360° View</button>
  </div>
 </section>
 <section class="panel explore"><div class="explore-head"><span>🏝️ Destinations</span><span id="total" style="color:var(--muted);font-size:10px">12 islands</span></div><div class="chips" id="chips"></div><input id="search" class="search" placeholder="Search island or country…"><div class="list" id="list"></div></section>
-<section class="panel settings"><b>🔑 Google Maps API Key</b><p>Required to load Google's real Photorealistic 3D Tiles. Your key is stored only in this browser on this device.</p><div class="keyrow"><input id="apiKey" type="password" placeholder="Paste your API key"><button class="primary" id="saveKey">Load 3D</button></div><p class="hint"><button class="secondary" id="clearKey" style="padding:6px 10px;margin-bottom:8px">Remove saved key</button><br>Shortcuts: ←/→ browse · Space auto · O orbit · R reset · F favorite. Enable Map Tiles API and billing in Google Cloud. Restrict the key to your website before publishing.</p></section>
+<section class="panel settings"><b>🔑 Google Maps API Key</b><p>Required to load Google's real Photorealistic 3D Tiles. Your key is stored only in this browser on this device.</p><div class="keyrow"><input id="apiKey" type="password" placeholder="Paste your API key"><button class="primary" id="saveKey">Load 3D</button></div><p class="hint"><button class="secondary" id="clearKey" style="padding:6px 10px;margin-bottom:8px">Remove saved key</button><br>Shortcuts: ←/→ browse · Space auto · O orbit · R reset · F favorite · P random 360°. Enable Map Tiles API and billing in Google Cloud. Restrict the key to your website before publishing.</p></section>
 </aside>
 </div>
 <p style="font-size:11px;color:var(--muted);line-height:1.6;margin-top:18px">Coverage note: Google Photorealistic 3D Tiles are available in supported areas, not every island or remote beach. If a location has no photorealistic mesh coverage, the globe may show its available base imagery/terrain instead.</p>
 </main>
+<div class="modal" id="panoModal" role="dialog" aria-label="360 degree street view"><div class="mbox">
+ <div class="mbar"><b id="ptitle"></b><div class="grp"><button class="chip on" data-t="all">All</button><button class="chip" data-t="nature">🌿 Nature</button><button class="chip" data-t="street">🏙️ Streets</button><button class="primary" id="pnext" style="padding:8px 12px">🎲 Another place</button><a class="secondary" id="pmaps" target="_blank" rel="noopener" style="padding:8px 12px;border-radius:11px;font-size:12px;font-weight:850;color:var(--text)">Open in Google Maps</a><button class="secondary" id="pclose" style="padding:8px 12px">✕ Close</button></div></div>
+ <iframe id="pframe" title="360 degree street view" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" loading="lazy"></iframe><div class="mnote" id="pnote"></div></div></div>
 <div id="toast"></div>
 <script>
 const islands=[
@@ -135,7 +143,30 @@ $("orbit").onclick=toggleOrbit;$("shot").onclick=shot;$("tour").onclick=toggleTo
 $("quality").onchange=e=>{if(tileset)tileset.maximumScreenSpaceError=+e.target.value;toast("Tile quality updated")};
 function toggleAuto(){if(autoTimer){clearInterval(autoTimer);autoTimer=null;$("auto").textContent="⟳ Auto Explore: Off"}else{$("auto").textContent="⟳ Auto Explore: On";autoTimer=setInterval(()=>show(current+1),8500)}}
 $("auto").onclick=toggleAuto;
-addEventListener("keydown",e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;const k=e.key.toLowerCase();if(e.key==="ArrowRight")show(current+1);else if(e.key==="ArrowLeft")show(current-1);else if(e.key===" "){e.preventDefault();toggleAuto()}else if(k==="o")toggleOrbit();else if(k==="r")fly(islands[current]);else if(k==="f")toggleFav(islands[current].name)});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("panoModal").classList.contains("on")){closePano();return}if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;const k=e.key.toLowerCase();if(e.key==="ArrowRight")show(current+1);else if(e.key==="ArrowLeft")show(current-1);else if(e.key===" "){e.preventDefault();toggleAuto()}else if(k==="o")toggleOrbit();else if(k==="r")fly(islands[current]);else if(k==="f")toggleFav(islands[current].name);else if(k==="p")nextPano()});
+const spots360=[
+["Grand Canyon, Mather Point","USA",36.0614,-112.1077,"nature"],["Yosemite, Tunnel View","USA",37.7159,-119.6770,"nature"],["Moraine Lake, Banff","Canada",51.3217,-116.1860,"nature"],
+["Plitvice Lakes","Croatia",44.8654,15.5820,"nature"],["Lake Bled","Slovenia",46.3625,14.0937,"nature"],["Lauterbrunnen Valley","Switzerland",46.5937,7.9076,"nature"],
+["Hallstatt","Austria",47.5622,13.6493,"nature"],["Lago di Braies, Dolomites","Italy",46.6944,12.0853,"nature"],["Geirangerfjord","Norway",62.1049,7.2056,"nature"],
+["Seljalandsfoss","Iceland",63.6156,-19.9886,"nature"],["Gásadalur","Faroe Islands",62.1062,-7.3578,"nature"],["Glencoe","Scotland",56.6823,-5.1000,"nature"],
+["Milford Sound","New Zealand",-44.6715,167.9250,"nature"],["Tegallalang Rice Terraces, Bali","Indonesia",-8.4312,115.2796,"nature"],["Seongsan Ilchulbong, Jeju","South Korea",33.4580,126.9425,"nature"],
+["Cabo Girão, Madeira","Portugal",32.6559,-17.0050,"nature"],["Arashiyama Bamboo Grove, Kyoto","Japan",35.0170,135.6713,"nature"],["Cox's Bazar Beach","Bangladesh",21.4272,92.0058,"nature"],
+["Oia, Santorini","Greece",36.4618,25.3753,"street"],["Manarola, Cinque Terre","Italy",44.1073,9.7292,"street"],["Positano","Italy",40.6280,14.4850,"street"],
+["Montmartre, Paris","France",48.8867,2.3431,"street"],["Trevi Fountain area, Rome","Italy",41.9009,12.4833,"street"],["Alfama, Lisbon","Portugal",38.7110,-9.1300,"street"],
+["Stradun, Dubrovnik","Croatia",42.6410,18.1100,"street"],["Nyhavn, Copenhagen","Denmark",55.6798,12.5910,"street"],["Gion, Kyoto","Japan",35.0036,135.7752,"street"],
+["Shibuya, Tokyo","Japan",35.6595,139.7005,"street"],["Istiklal Avenue, Istanbul","Türkiye",41.0335,28.9770,"street"],["Göreme, Cappadocia","Türkiye",38.6431,34.8289,"street"],
+["Old Havana","Cuba",23.1389,-82.3590,"street"],["Waikiki Beach","USA",21.2760,-157.8270,"street"]];
+let bag=[],panoType="all";
+function nextPano(){const pool=spots360.filter(p=>panoType==="all"||p[4]===panoType);bag=bag.filter(p=>pool.includes(p));if(!bag.length)bag=pool.slice().sort(()=>Math.random()-.5);openPano(bag.pop())}
+function openPano(p){const key=($("apiKey").value||LS("islandExplorerGoogleKey")||"").trim(),h=Math.floor(Math.random()*360);
+ $("pframe").src=key?`https://www.google.com/maps/embed/v1/streetview?key=${encodeURIComponent(key)}&location=${p[2]},${p[3]}&heading=${h}&pitch=0&fov=90&radius=1000&source=outdoor`:`https://maps.google.com/maps?layer=c&cbll=${p[2]},${p[3]}&cbp=12,${h},0,0,0&source=embed&output=svembed`;
+ $("ptitle").textContent=(p[4]==="nature"?"🌿 ":"🏙️ ")+p[0]+" · "+p[1];
+ $("pnote").textContent=key?"Drag to look around. Click the arrows on the ground to move. If you see an error, enable Maps Embed API for your key.":"No API key: using the basic viewer, which may be unreliable. Add your Google key (with Maps Embed API enabled) for steady results.";
+ $("pmaps").href=`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${p[2]},${p[3]}`;$("panoModal").classList.add("on")}
+function closePano(){$("panoModal").classList.remove("on");$("pframe").src="about:blank"}
+$("panoBtn").onclick=nextPano;$("pnext").onclick=nextPano;$("pclose").onclick=closePano;
+document.querySelectorAll("#panoModal [data-t]").forEach(b=>b.onclick=()=>{panoType=b.dataset.t;document.querySelectorAll("#panoModal [data-t]").forEach(x=>x.classList.toggle("on",x===b));nextPano()});
+$("panoModal").addEventListener("click",e=>{if(e.target.id==="panoModal")closePano()});
 chips();show(0);
 const saved=LS("islandExplorerGoogleKey");if(saved){$("apiKey").value=saved;load3D(saved)}else demo();
 </script>
