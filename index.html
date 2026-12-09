@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Island Explorer 360° — Real 3D</title>
+<link rel="stylesheet" href="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Widgets/widgets.css">
+<style>
+:root{color-scheme:light;--bg:#f3f8f8;--panel:#fff;--text:#12303a;--muted:#5b777d;--aqua:#0b7f86}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#d6f0ee 0,#f4f9f9 45%,#e6f0f2 100%);color:var(--text);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;min-height:100vh}
+header{height:72px;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #12303a1a;background:#ffffffe6;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:.5px}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#55e0cf,#188c9c);display:grid;place-items:center;font-size:22px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:2px}
+main{max-width:1500px;margin:auto;padding:28px 4vw 45px}.eyebrow{color:var(--aqua);font-size:11px;font-weight:800;letter-spacing:2.6px;text-transform:uppercase}
+h1{font-size:clamp(30px,4vw,48px);line-height:1.04;margin:10px 0;letter-spacing:-1.5px}.intro{color:var(--muted);max-width:750px;line-height:1.6;font-size:14px;margin:0 0 22px}
+.layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(300px,.75fr);gap:18px}
+.panel{background:#fff;border:1px solid #12303a1a;border-radius:20px;overflow:hidden;box-shadow:0 14px 40px #12303a1f}
+.viewer-head{padding:15px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}.live{font-size:11px;color:#3f6a70;letter-spacing:1px;font-weight:800}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#58e2a5;margin-right:8px;box-shadow:0 0 12px #58e2a5}
+.panel section,.vwrap{position:relative}#cesiumContainer{height:clamp(420px,57vw,680px);width:100%;background:#dcecee;position:relative}.cesium-viewer,.cesium-viewer-cesiumWidgetContainer{height:100%;width:100%}
+.status{padding:12px 16px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.side{display:flex;flex-direction:column;gap:14px}.details{padding:20px}.country{color:var(--aqua);font-size:11px;font-weight:850;letter-spacing:2px;text-transform:uppercase}h2{font-size:27px;margin:8px 0}.desc{font-size:13px;color:var(--muted);line-height:1.65;margin:0 0 16px}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px}.meta div{background:#12303a08;border:1px solid #12303a14;padding:10px;border-radius:11px}.meta small{display:block;color:var(--muted);font-size:10px;margin-bottom:4px}.meta b{font-size:12px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}button{border:0;border-radius:11px;padding:12px 10px;font-size:12px;font-weight:850;cursor:pointer;transition:.18s}button:hover{transform:translateY(-2px);filter:brightness(1.1)}.primary{background:linear-gradient(120deg,#5be4d0,#27aeb1);color:#062026}.secondary{background:#12303a0d;border:1px solid #12303a2a;color:var(--text)}.wide{grid-column:1/-1}
+.explore{padding:16px}.explore-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:13px;font-weight:800}.search{width:100%;background:#fff;border:1px solid #12303a2a;border-radius:10px;padding:11px;color:var(--text);outline:none;margin-bottom:10px}.list{display:flex;flex-direction:column;gap:5px;max-height:230px;overflow:auto}.place{display:flex;align-items:center;gap:10px;text-align:left;background:transparent;color:var(--text);border:1px solid transparent;padding:8px;border-radius:10px;width:100%}.place:hover,.place.active{background:#0b7f860f;border-color:#0b7f8640;transform:none}.thumb{width:35px;height:35px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,#c4ebe8,#a3d8d9);font-size:18px}.place span:nth-child(2){flex:1}.place b{display:block;font-size:12px}.place small{font-size:10px;color:var(--muted)}
+.settings{padding:16px}.settings b{font-size:13px}.settings p{font-size:11px;color:var(--muted);line-height:1.55}.keyrow{display:flex;gap:7px}.keyrow input{min-width:0;flex:1;background:#fff;color:var(--text);border:1px solid #12303a2a;border-radius:9px;padding:10px}.keyrow button{padding:10px 12px}.hint{font-size:10px!important}
+.stage{position:relative}.layout{align-items:start}.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.chip{padding:6px 10px;font-size:11px;background:#12303a0a;border:1px solid #12303a22;color:var(--text);border-radius:99px}.chip.on{background:var(--aqua);color:#fff;border-color:var(--aqua)}
+.spots{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.spots .chip{background:#0b7f8614;border-color:#0b7f8655}.best{margin-top:12px;font-size:12px;color:var(--muted)}
+.hud{max-width:calc(100% - 24px);line-height:1.4;position:absolute;left:12px;bottom:12px;z-index:3;display:flex;gap:8px;align-items:center;background:#ffffffe6;border:1px solid #12303a22;border-radius:12px;padding:8px 12px;font-size:11px;color:#12303a;backdrop-filter:blur(6px);pointer-events:none}
+.compass{width:30px;height:30px;border:1px solid #12303a44;border-radius:50%;display:grid;place-items:center;font-size:14px;color:var(--aqua)}
+.tools{position:absolute;right:12px;top:12px;z-index:3;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.tools button,.tools select{background:#ffffffe6;border:1px solid #12303a2a;color:var(--text);border-radius:10px;padding:8px 10px;font-size:11px;font-weight:700}.tools button.on{background:var(--aqua);color:#fff}
+.fav{background:transparent;border:0;font-size:18px;padding:4px;color:#12303a44}.fav.on{color:#e0a100}.row{display:flex;align-items:center;gap:6px}.row .place{flex:1}
+.place:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:10;background:#17323b;color:#eaffff;border:1px solid #55e0cf55;padding:11px 15px;border-radius:12px;font-size:12px;max-width:90vw;display:none}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}#cesiumContainer{height:520px}}
+@media(max-width:620px){header{padding:0 16px}main{padding:23px 13px}.side{display:flex}#cesiumContainer{height:430px}.intro{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">🌐</div><div>ISLAND EXPLORER<small>REAL 3D SATELLITE JOURNEY</small></div></div><span style="font-size:11px;color:var(--muted)">Explore the world in 3D</span></header>
+<main>
+<div class="eyebrow">Your immersive island trip</div>
+<h1>Explore the real world.<br><span style="color:var(--aqua)">In photorealistic 3D.</span></h1>
+<p class="intro">Fly between island destinations, tilt the camera, zoom into coastlines and explore real-world 3D imagery where Google Photorealistic 3D Tiles coverage is available.</p>
+<div class="layout">
+<section class="panel vwrap">
+ <div class="viewer-head"><div class="live"><i class="dot"></i> LIVE 3D SATELLITE VIEW</div><span id="count" style="font-size:11px;color:var(--muted)">01 / 12</span></div>
+ <div class="stage"><div id="cesiumContainer"></div>
+ <div class="tools"><button id="orbit" title="Shortcut: O">⟳ Orbit</button><select id="quality" title="Tile quality"><option value="16">Quality: Balanced</option><option value="32">Quality: Fast</option><option value="6">Quality: Ultra</option></select><button id="shot" title="Save screenshot">📷 Screenshot</button><button id="tour">▶ Tour</button><button id="home" title="Fly out to see the whole Earth">🌍 Earth</button></div>
+ <div class="hud"><div class="compass" id="compass">▲</div><div id="hud">Alt – · Tilt –</div></div>
+</div>
+ <div class="status"><span id="coords">📍 Loading location…</span><span>Drag: orbit / Right-drag: tilt / Scroll: zoom</span></div>
+</section>
+<aside class="side">
+<section class="panel details">
+ <div class="country" id="country">INDONESIA</div><h2 id="name">Bali</h2><p class="desc" id="desc">A tropical island with volcanic landscapes and green rice terraces.</p>
+ <div class="meta"><div><small>REGION</small><b id="region">Southeast Asia</b></div><div><small>VIEW MODE</small><b>Photorealistic 3D</b></div></div>
+ <div class="best" id="best"></div><div class="spots" id="spots"></div>
+ <div class="actions">
+  <button class="primary" id="random">🎲 Random Island</button><button class="secondary" id="next">Next →</button>
+  <button class="secondary" id="prev">← Previous</button><button class="secondary" id="auto">⟳ Auto Explore: Off</button>
+  <button class="secondary wide" id="reset">◎ Reset 3D View</button>
+ </div>
+</section>
+<section class="panel explore"><div class="explore-head"><span>🏝️ Destinations</span><span id="total" style="color:var(--muted);font-size:10px">12 islands</span></div><div class="chips" id="chips"></div><input id="search" class="search" placeholder="Search island or country…"><div class="list" id="list"></div></section>
+<section class="panel settings"><b>🔑 Google Maps API Key</b><p>Required to load Google's real Photorealistic 3D Tiles. Your key is stored only in this browser on this device.</p><div class="keyrow"><input id="apiKey" type="password" placeholder="Paste your API key"><button class="primary" id="saveKey">Load 3D</button></div><p class="hint"><button class="secondary" id="clearKey" style="padding:6px 10px;margin-bottom:8px">Remove saved key</button><br>Shortcuts: ←/→ browse · Space auto · O orbit · R reset · F favorite. Enable Map Tiles API and billing in Google Cloud. Restrict the key to your website before publishing.</p></section>
+</aside>
+</div>
+<p style="font-size:11px;color:var(--muted);line-height:1.6;margin-top:18px">Coverage note: Google Photorealistic 3D Tiles are available in supported areas, not every island or remote beach. If a location has no photorealistic mesh coverage, the globe may show its available base imagery/terrain instead.</p>
+</main>
+<div id="toast"></div>
+<script>
+const islands=[
+{name:"Bali",country:"Indonesia",region:"Southeast Asia",lat:-8.4095,lng:115.1889,height:18000,emoji:"🌺",tags:"tropical culture volcanic",best:"Apr–Oct (dry season)",desc:"Volcanic landscapes, emerald rice terraces, temples and tropical beaches.",spots:[["Tanah Lot",-8.6212,115.0868],["Tegallalang",-8.4312,115.2796]]},
+{name:"Malé · Maldives",country:"Maldives",region:"Indian Ocean",lat:4.1755,lng:73.5093,height:12000,emoji:"🏝️",tags:"tropical",best:"Nov–Apr",desc:"Turquoise lagoons, coral atolls and tiny white-sand islands in the Indian Ocean.",spots:[["Hulhumalé",4.2105,73.5409],["Villingili",4.1636,73.4838]]},
+{name:"Santorini",country:"Greece",region:"Aegean Sea",lat:36.3932,lng:25.4615,height:12000,emoji:"🤍",tags:"volcanic culture",best:"May–Oct",desc:"A volcanic island with white villages, dramatic cliffs and a spectacular caldera.",spots:[["Oia",36.4618,25.3753],["Fira",36.4166,25.4320]]},
+{name:"Oahu · Waikiki",country:"United States",region:"Hawaii, Pacific",lat:21.2793,lng:-157.8294,height:15000,emoji:"🌊",tags:"tropical volcanic",best:"Apr–Oct",desc:"Hawaiian surf beaches, lush ridges and the famous Waikiki shoreline.",spots:[["Diamond Head",21.2620,-157.8056],["Pearl Harbor",21.3649,-157.9500]]},
+{name:"Maui",country:"United States",region:"Hawaii, Pacific",lat:20.7984,lng:-156.3319,height:20000,emoji:"🌴",tags:"tropical volcanic",best:"Apr–Oct",desc:"Dramatic volcanic scenery, lush valleys and beautiful Pacific coastline.",spots:[["Haleakalā",20.7097,-156.2534],["Kaanapali",20.9264,-156.6950]]},
+{name:"Mahé",country:"Seychelles",region:"Indian Ocean",lat:-4.6796,lng:55.4920,height:14000,emoji:"🐚",tags:"tropical",best:"Apr–May, Oct–Nov",desc:"Granite boulders, palm-fringed beaches and clear Indian Ocean waters.",spots:[["Beau Vallon",-4.6190,55.4280],["Victoria",-4.6200,55.4513]]},
+{name:"Phuket",country:"Thailand",region:"Southeast Asia",lat:7.8804,lng:98.3923,height:16000,emoji:"⛵",tags:"tropical culture",best:"Nov–Apr",desc:"Andaman Sea beaches, green hills, viewpoints and Thai island culture.",spots:[["Patong",7.8964,98.2967],["Promthep Cape",7.7627,98.3050]]},
+{name:"Koh Samui",country:"Thailand",region:"Gulf of Thailand",lat:9.5120,lng:100.0136,height:14000,emoji:"🥥",tags:"tropical",best:"Jan–Aug",desc:"Coconut groves, palm-lined beaches and clear-water bays.",spots:[["Chaweng",9.5300,100.0600],["Big Buddha",9.5658,100.0620]]},
+{name:"Jeju Island",country:"South Korea",region:"East Asia",lat:33.4996,lng:126.5312,height:22000,emoji:"🌋",tags:"volcanic",best:"Apr–Jun, Sep–Nov",desc:"A volcanic island with lava landscapes, waterfalls and Hallasan mountain.",spots:[["Hallasan",33.3617,126.5292],["Seongsan Ilchulbong",33.4580,126.9425]]},
+{name:"Madeira",country:"Portugal",region:"Atlantic Ocean",lat:32.7607,lng:-16.9595,height:22000,emoji:"🌿",tags:"volcanic culture",best:"Year-round (mild)",desc:"Rugged cliffs, green mountain trails and dramatic Atlantic ocean views.",spots:[["Funchal",32.6669,-16.9241],["Cabo Girão",32.6559,-17.0050]]},
+{name:"Denarau · Fiji",country:"Fiji",region:"South Pacific",lat:-17.7765,lng:177.3660,height:17000,emoji:"🛶",tags:"tropical",best:"May–Oct",desc:"South Pacific lagoons, coral reefs and a welcoming island atmosphere.",spots:[["Port Denarau",-17.7700,177.3790],["Nadi Town",-17.8030,177.4167]]},
+{name:"Zanzibar · Stone Town",country:"Tanzania",region:"Indian Ocean",lat:-6.1622,lng:39.1921,height:14000,emoji:"🌅",tags:"tropical culture",best:"Jun–Oct",desc:"Swahili culture, historic streets, spice markets and beautiful beaches.",spots:[["Forodhani",-6.1658,39.1887],["Nungwi",-5.7260,39.2970]]}
+];
+const $=id=>document.getElementById(id),LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+let current=0,viewer=null,tileset=null,autoTimer=null,orbitFn=null,tourTimer=null,filterTag="all",has3D=false;
+let favs=[];try{favs=JSON.parse(LS("islandExplorerFavs")||"[]")}catch(e){}
+function toast(t){const el=$("toast");el.textContent=t;el.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display="none",4500)}
+function chips(){const tags=["all","★ favorites","tropical","volcanic","culture"];$("chips").innerHTML="";tags.forEach(t=>{const b=document.createElement("button");const k=t.startsWith("★")?"fav":t;b.className="chip"+(filterTag===k?" on":"");b.textContent=t==="all"?"All":t[0].toUpperCase()+t.slice(1);b.onclick=()=>{filterTag=k;chips();renderList($("search").value)};$("chips").appendChild(b)})}
+function renderList(filter=""){$("list").innerHTML="";let n=0;islands.forEach((p,i)=>{if(!(p.name+" "+p.country).toLowerCase().includes(filter.toLowerCase()))return;if(filterTag==="fav"&&!favs.includes(p.name))return;if(filterTag!=="all"&&filterTag!=="fav"&&!p.tags.includes(filterTag))return;n++;const r=document.createElement("div");r.className="row";const b=document.createElement("button");b.className="place"+(i===current?" active":"");b.innerHTML=`<span class="thumb">${p.emoji}</span><span><b>${p.name}</b><small>${p.country}</small></span><span style="color:#78949a">›</span>`;b.onclick=()=>show(i);const f=document.createElement("button");f.className="fav"+(favs.includes(p.name)?" on":"");f.textContent="★";f.setAttribute("aria-label","Favorite "+p.name);f.onclick=()=>toggleFav(p.name);r.append(b,f);$("list").appendChild(r)});if(!n)$("list").innerHTML='<p style="font-size:11px;color:var(--muted);padding:8px">No islands match. Clear the search or pick another filter.</p>';$("total").textContent=n+" islands"}
+function toggleFav(n){favs=favs.includes(n)?favs.filter(x=>x!==n):[...favs,n];LS("islandExplorerFavs",JSON.stringify(favs));toast(favs.includes(n)?n+" added to favorites":n+" removed from favorites");renderList($("search").value)}
+function show(i){current=(i+islands.length)%islands.length;const p=islands[current];$("country").textContent=p.country.toUpperCase();$("name").textContent=p.name;$("desc").textContent=p.desc;$("region").textContent=p.region;$("best").textContent="Best time to visit: "+p.best;$("count").textContent=String(current+1).padStart(2,"0")+" / "+islands.length;$("coords").textContent=`📍 ${Math.abs(p.lat).toFixed(4)}° ${p.lat>=0?"N":"S"}, ${Math.abs(p.lng).toFixed(4)}° ${p.lng>=0?"E":"W"}`;$("spots").innerHTML="";p.spots.forEach(s=>{const b=document.createElement("button");b.className="chip";b.textContent="📌 "+s[0];b.onclick=()=>flySpot(s);$("spots").appendChild(b)});renderList($("search").value);if(viewer)fly(p)}
+function unlock(){if(orbitFn){viewer.clock.onTick.removeEventListener(orbitFn);orbitFn=null;$("orbit").classList.remove("on");viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY)}}
+function fly(p){if(!viewer)return;unlock();viewer.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(p.lng,p.lat,p.height),orientation:{heading:0,pitch:Cesium.Math.toRadians(-48),roll:0},duration:3.2})}
+function flySpot(s){if(!viewer)return toast("Start the viewer first.");unlock();viewer.camera.flyToBoundingSphere(new Cesium.BoundingSphere(Cesium.Cartesian3.fromDegrees(s[2],s[1],0),600),{offset:new Cesium.HeadingPitchRange(Cesium.Math.toRadians(25),Cesium.Math.toRadians(-30),2200),duration:3})}
+function toggleOrbit(){if(!viewer)return toast("Start the viewer first.");if(orbitFn)return unlock();const p=islands[current],c=Cesium.Cartesian3.fromDegrees(p.lng,p.lat,0);let h=viewer.camera.heading;const range=p.height*1.1;viewer.camera.lookAt(c,new Cesium.HeadingPitchRange(h,Cesium.Math.toRadians(-35),range));orbitFn=()=>{h+=0.004;viewer.camera.lookAt(c,new Cesium.HeadingPitchRange(h,Cesium.Math.toRadians(-35),range))};viewer.clock.onTick.addEventListener(orbitFn);$("orbit").classList.add("on")}
+function toggleTour(){if(tourTimer){clearInterval(tourTimer);tourTimer=null;$("tour").classList.remove("on");$("tour").textContent="▶ Tour";return}if(!viewer)return toast("Start the viewer first.");let k=0;const step=()=>{const p=islands[current];flySpot(p.spots[k%p.spots.length]);k++;if(k%p.spots.length===0)setTimeout(()=>{show(current+1)},6000)};step();tourTimer=setInterval(step,7000);$("tour").classList.add("on");$("tour").textContent="■ Stop tour"}
+const CESIUM_SRC=["https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/","https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/"];
+function loadScript(u){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)})}
+async function ensureCesium(){if(window.Cesium)return;for(const base of CESIUM_SRC){try{window.CESIUM_BASE_URL=base;await loadScript(base+"Cesium.js");if(window.Cesium){const l=document.createElement("link");l.rel="stylesheet";l.href=base+"Widgets/widgets.css";document.head.appendChild(l);return}}catch(e){}}throw new Error("Cesium library could not be loaded")}
+let mode="Starting…";
+async function initViewer(){
+ await ensureCesium();
+ viewer=new Cesium.Viewer("cesiumContainer",{animation:false,timeline:false,baseLayerPicker:false,baseLayer:false,geocoder:false,homeButton:false,sceneModePicker:false,navigationHelpButton:false,fullscreenButton:true,infoBox:false,selectionIndicator:false,requestRenderMode:false,showRenderLoopErrors:true});
+ viewer.scene.renderError.addEventListener((sc,err)=>{console.error("Render error",err);mode="RENDER ERROR: "+String(err&&err.message||err).slice(0,90)});
+ viewer.scene.skyAtmosphere.show=true;viewer.scene.globe.baseColor=Cesium.Color.fromCssColorString("#2a6f7a");viewer.scene.screenSpaceCameraController.enableCollisionDetection=false;
+ try{viewer.imageryLayers.addImageryProvider(await Cesium.ArcGisMapServerImageryProvider.fromUrl("https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer"));mode="Esri satellite preview"}catch(e){console.warn("Esri failed",e);try{viewer.imageryLayers.addImageryProvider(new Cesium.OpenStreetMapImageryProvider({url:"https://tile.openstreetmap.org/"}));mode="OpenStreetMap preview"}catch(e2){mode="No imagery (offline?)"}}
+ let last=0;viewer.scene.postRender.addEventListener(()=>{const t=performance.now();if(t-last<200)return;last=t;const c=viewer.camera,alt=c.positionCartographic.height;const g=c.positionCartographic;$("hud").textContent=`Alt ${alt>=1000?(alt/1000).toFixed(1)+" km":Math.round(alt)+" m"} · Tilt ${Math.round(90+Cesium.Math.toDegrees(c.pitch))}° · ${Cesium.Math.toDegrees(g.latitude).toFixed(2)}, ${Cesium.Math.toDegrees(g.longitude).toFixed(2)} · layers ${viewer.imageryLayers.length} · tiles ${viewer.scene.globe.tilesLoaded?"done":"loading"} · ${mode} · globe ${viewer.scene.globe.show?"on":"off"}`;$("compass").style.transform=`rotate(${-Cesium.Math.toDegrees(c.heading)}deg)`});
+ viewer.scene.canvas.addEventListener("pointerdown",()=>{if(tourTimer)toggleTour()});
+ fly(islands[current]);
+}
+async function load3D(key){
+ if(!key){toast("Paste your Google Maps API key first.");return}
+ try{
+  if(sandboxed){demo();return}if(!viewer)await initViewer();
+  if(tileset){viewer.scene.primitives.remove(tileset);tileset=null}
+  toast("Connecting to Google Photorealistic 3D Tiles…");
+  tileset=await Cesium.Cesium3DTileset.fromUrl(`https://tile.googleapis.com/v1/3dtiles/root.json?key=${encodeURIComponent(key)}`,{showCreditsOnScreen:true,maximumScreenSpaceError:+$("quality").value});
+  viewer.scene.primitives.add(tileset);has3D=true;mode="Waiting for Google tiles…";
+  const ts=tileset;let tries=0;const chk=setInterval(()=>{if(ts!==tileset){clearInterval(chk);return}tries++;const n=ts.statistics.numberOfTilesWithContentReady;if(n>0){viewer.scene.globe.show=false;mode="Google 3D ("+n+" tiles)";clearInterval(chk)}else if(tries>40){clearInterval(chk);mode="Google tiles empty";toast("Google returned no 3D tiles. Check billing, Map Tiles API and key restrictions (Console F12).")}},500);
+  ts.tileFailed.addEventListener(e=>{console.warn("Tile failed",e);mode="Google tile error";toast("Google rejected a tile: "+(e.message||"unknown"))});
+  $("apiKey").value=key;LS("islandExplorerGoogleKey",key);
+  fly(islands[current]);toast("3D satellite tiles loaded. Fly to an island!");
+ }catch(e){console.error(e);toast("Could not load 3D tiles. Check API key, billing, Map Tiles API access and website restrictions. Satellite preview stays on.");}
+}
+const sandboxed=location.href.startsWith("about:")||/claudeusercontent|claude\.ai/.test(location.hostname);
+async function demo(){if(sandboxed){$("cesiumContainer").innerHTML='<div style="height:100%;display:grid;place-items:center;padding:24px;text-align:center;color:#12303a;line-height:1.7;font-size:14px"><div><div style="font-size:34px">🌐</div><b>3D map needs a normal browser tab</b><br>This preview blocks the map engine.<br>Download this file and open it in Chrome or Firefox (address starts with file:///).</div></div>';toast("Preview is limited. Open the downloaded file in your browser.");return}try{await initViewer();toast("Preview mode: flat satellite imagery. Add a Google key for photorealistic 3D.")}catch(e){console.error(e);toast("Could not load the Cesium 3D library. Open this file in a normal browser tab with internet access (cesium.com or jsDelivr must be reachable).")}}
+function shot(){if(!viewer)return toast("Start the viewer first.");viewer.render();const a=document.createElement("a");a.download=islands[current].name.replace(/\W+/g,"-")+".png";a.href=viewer.scene.canvas.toDataURL("image/png");a.click()}
+$("saveKey").onclick=()=>load3D($("apiKey").value.trim());
+$("clearKey").onclick=()=>{LS("islandExplorerGoogleKey",null);$("apiKey").value="";if(tileset&&viewer){viewer.scene.primitives.remove(tileset);tileset=null;viewer.scene.globe.show=true}toast("Saved key removed from this browser.")};
+$("random").onclick=()=>{let n=current;while(n===current)n=Math.floor(Math.random()*islands.length);show(n)};$("next").onclick=()=>show(current+1);$("prev").onclick=()=>show(current-1);$("reset").onclick=()=>fly(islands[current]);$("search").oninput=e=>renderList(e.target.value);
+$("home").onclick=()=>{if(viewer){unlock();viewer.camera.flyHome(2.5)}else toast("Start the viewer first.")};
+$("orbit").onclick=toggleOrbit;$("shot").onclick=shot;$("tour").onclick=toggleTour;
+$("quality").onchange=e=>{if(tileset)tileset.maximumScreenSpaceError=+e.target.value;toast("Tile quality updated")};
+function toggleAuto(){if(autoTimer){clearInterval(autoTimer);autoTimer=null;$("auto").textContent="⟳ Auto Explore: Off"}else{$("auto").textContent="⟳ Auto Explore: On";autoTimer=setInterval(()=>show(current+1),8500)}}
+$("auto").onclick=toggleAuto;
+addEventListener("keydown",e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;const k=e.key.toLowerCase();if(e.key==="ArrowRight")show(current+1);else if(e.key==="ArrowLeft")show(current-1);else if(e.key===" "){e.preventDefault();toggleAuto()}else if(k==="o")toggleOrbit();else if(k==="r")fly(islands[current]);else if(k==="f")toggleFav(islands[current].name)});
+chips();show(0);
+const saved=LS("islandExplorerGoogleKey");if(saved){$("apiKey").value=saved;load3D(saved)}else demo();
+</script>
+</body></html>
